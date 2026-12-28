@@ -1,0 +1,44 @@
+# Sobe o sistema inteiro para desenvolvimento: PostgreSQL + API + site.
+# Uso: cp .env.example .env  (edite as senhas/segredo)  &&  docker compose up --build
+# Depois crie o produtor:  docker compose exec api python -m app.seed_admin
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: banda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque-esta-senha-local}
+      POSTGRES_DB: ritmo_da_banda
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banda -d ritmo_da_banda"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://banda:${POSTGRES_PASSWORD:-troque-esta-senha-local}@db:5432/ritmo_da_banda
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env (32+ caracteres)}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-720}
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:5500,http://127.0.0.1:5500}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "5500:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:

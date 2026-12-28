@@ -1,0 +1,39 @@
+# Segredos e ambiente
+.env
+backend/.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+
+# Flutter / mobile
+mobile_app/.dart_tool/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/build/
+mobile_app/.packages
+mobile_app/.metadata
+mobile_app/android/.gradle/
+mobile_app/android/local.properties
+mobile_app/ios/Flutter/Generated.xcconfig
+mobile_app/ios/Flutter/flutter_export_environment.sh
+mobile_app/ios/Pods/
+
+# Docker / banco local
+*.dump
+*.sql.bak
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
